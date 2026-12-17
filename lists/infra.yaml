@@ -1,0 +1,79 @@
+entries:
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  - 400
+  name: Cloudflare API
+  url: https://api.cloudflare.com/client/v4/user/tokens/verify
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: true
+  expected_codes:
+  - 200
+  - 401
+  name: ArvanCloud
+  url: https://napi.arvancloud.ir/cdn/4.0/domains
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Google Fonts
+  url: https://fonts.googleapis.com/css?family=Roboto
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: cdnjs
+  url: https://cdnjs.com
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: jsDelivr
+  url: https://cdn.jsdelivr.net/npm/lodash@4.17.21/package.json
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  - 401
+  name: Sentry
+  url: https://sentry.io/api/0/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  - 404
+  name: Firebase
+  url: https://fcm.googleapis.com
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Google Maps
+  url: https://maps.googleapis.com/maps/api/geocode/json?address=Tehran
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: OpenStreetMap
+  url: https://openstreetmap.org
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+scoring:
+  all: false
+  developer: false
+  filtering-only: false
+  online-shop: false
+title: Infrastructure and Web

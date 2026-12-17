@@ -1,0 +1,55 @@
+entries:
+- critical: true
+  domestic: false
+  expected_codes:
+  - 401
+  name: Docker Hub
+  url: https://registry-1.docker.io/v2/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Docker auth
+  url: https://auth.docker.io/token?service=registry.docker.io
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: Docker CDN
+  url: https://production.cloudfront.docker.com/
+  verified: false
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  - 200
+  name: GHCR
+  url: https://ghcr.io/v2/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  - 200
+  name: Quay
+  url: https://quay.io/v2/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  - 200
+  name: GCR
+  url: https://gcr.io/v2/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+scoring:
+  all: true
+  developer: true
+  filtering-only: false
+  online-shop: true
+title: Container Registries

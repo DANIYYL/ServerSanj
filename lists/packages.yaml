@@ -1,0 +1,91 @@
+entries:
+- critical: true
+  domestic: false
+  expected_codes:
+  - 200
+  name: npm
+  url: https://registry.npmjs.org/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: true
+  domestic: false
+  expected_codes:
+  - 200
+  name: PyPI
+  url: https://pypi.org/pypi/pip/json
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Python files
+  url: 
+    https://files.pythonhosted.org/packages/30/52/547eb3719d0e872bdd6fe3ab60cef92596f95262e925e1943f68f840df88/sampleproject-1.2.0-py2.py3-none-any.whl
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: Maven
+  url: https://repo.maven.apache.org/maven2/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: Go
+  url: https://proxy.golang.org
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Rust index
+  url: https://index.crates.io/config.json
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Rust static
+  url: https://static.crates.io/crates/itoa/itoa-1.0.11.crate
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Packagist
+  url: https://repo.packagist.org/packages.json
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: NuGet
+  url: https://api.nuget.org/v3/index.json
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: RubyGems
+  url: https://rubygems.org
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  download_url: https://registry.npmjs.org/pnpm/-/pnpm-9.15.4.tgz
+  expected_codes:
+  - 200
+  name: pnpm
+  url: https://registry.npmjs.org/pnpm/latest
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+scoring:
+  all: true
+  developer: true
+  filtering-only: false
+  online-shop: true
+title: Package Repositories

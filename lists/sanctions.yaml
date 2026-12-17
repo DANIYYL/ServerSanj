@@ -1,0 +1,18 @@
+# Matched case-insensitively against small error response bodies.
+patterns:
+  - due to sanctions
+  - subject to sanctions
+  - trade embargo
+  - export control restrictions
+  - unavailable in your country
+  - not available in your country
+  - country is not supported
+  - unsupported_country_region_territory
+  - access from your country is restricted
+  - به دلیل تحریم
+iran_only:
+  - only available in iran
+  - only iranian ips
+  - iranian ip required
+  - فقط با آی پی ایران
+  - فقط از داخل ایران

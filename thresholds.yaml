@@ -1,0 +1,26 @@
+# CPU steal percentage. GOOD below 2, BAD above 10.
+steal_pct: {good_below: 2, bad_above: 10}
+# Multi-thread throughput divided by single-thread throughput times thread count.
+scaling_efficiency: {good_at_least: 0.8, poor_at_least: 0.5}
+# Single-thread SHA-256 in MB/s. Lowest grade is POOR.
+sha256_single_mb_per_s: {good_at_least: 300, ok_at_least: 150}
+# Memory copy throughput in GB/s. Lowest grade is POOR.
+memory_copy_gbps: {good_at_least: 4, ok_at_least: 2}
+# fsync p99 in milliseconds. BAD is strictly above 30.
+fsync_p99_ms: {good_below: 10, ok_below: 20, bad_above: 30}
+# Sequential disk write in MB/s.
+seq_write_mb_per_s: {good_at_least: 200, ok_at_least: 100, poor_at_least: 50}
+# 4 KiB random reads per second at queue depth one.
+random_read_iops: {good_at_least: 5000, ok_at_least: 2000, poor_at_least: 500}
+# Lost packets as a percentage. BAD is strictly above 3.
+packet_loss_pct: {good_below: 1, bad_above: 3}
+# Jitter in milliseconds. OK between the two cutoffs, inclusive.
+jitter_ms: {good_below: 10, poor_above: 30}
+# Best international download in megabits per second.
+international_mbps: {good_at_least: 200, ok_at_least: 50, poor_at_least: 10}
+# Last 10 seconds divided by first 5 seconds of download throughput.
+throttle_ratio: {good_at_least: 0.8, poor_at_least: 0.6}
+# Absolute NTP offset in milliseconds.
+ntp_offset_ms: {good_below: 100, ok_below: 500, poor_below: 1000}
+# Successful DNS queries as a percentage. Any tampering is BAD.
+dns: {poor_below: 90, tampering_grade: BAD}

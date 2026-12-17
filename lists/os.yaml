@@ -1,0 +1,48 @@
+entries:
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Ubuntu
+  url: https://archive.ubuntu.com/ubuntu/dists/noble/InRelease
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Ubuntu security
+  url: https://security.ubuntu.com/ubuntu/dists/noble-security/InRelease
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: Debian
+  url: https://deb.debian.org/debian/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: Alpine
+  url: https://dl-cdn.alpinelinux.org/alpine/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: PostgreSQL APT
+  url: https://apt.postgresql.org/pub/repos/apt/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  download_url: https://download.docker.com/linux/ubuntu/gpg
+  name: Docker APT
+  url: https://download.docker.com/linux/ubuntu/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+scoring:
+  all: false
+  developer: true
+  filtering-only: false
+  online-shop: true
+title: Operating System Repositories

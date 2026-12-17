@@ -1,0 +1,41 @@
+entries:
+- critical: false
+  domestic: true
+  name: Neshan
+  url: https://api.neshan.org
+  verified: false
+- critical: false
+  domestic: true
+  name: Map.ir
+  url: https://map.ir
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: true
+  name: Moadian
+  url: https://tp.tax.gov.ir
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: true
+  name: Enamad
+  url: https://enamad.ir
+  verified: false
+- critical: false
+  domestic: true
+  name: Post
+  url: https://tracking.post.ir
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: true
+  name: Tipax
+  url: https://tipaxco.com
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+scoring:
+  all: false
+  developer: false
+  filtering-only: false
+  online-shop: true
+title: Maps and Iranian Services

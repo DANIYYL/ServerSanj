@@ -1,0 +1,39 @@
+entries:
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  name: Anthropic
+  url: https://api.anthropic.com/v1/models
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  name: OpenAI
+  url: https://api.openai.com/v1/models
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  - 200
+  name: Gemini
+  url: https://generativelanguage.googleapis.com/v1beta/models
+  verified: false
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: OpenRouter
+  url: https://openrouter.ai/api/v1/models
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+scoring:
+  all: false
+  developer: false
+  filtering-only: false
+  online-shop: true
+title: Artificial Intelligence

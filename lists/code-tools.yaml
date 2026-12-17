@@ -1,0 +1,68 @@
+entries:
+- critical: false
+  domestic: false
+  name: GitHub
+  url: https://github.com
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: GitHub API
+  url: https://api.github.com/
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: GitHub raw
+  url: https://raw.githubusercontent.com/github/gitignore/main/Python.gitignore
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  - 404
+  name: GitHub objects
+  url: https://objects.githubusercontent.com
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  - 404
+  name: GitHub releases
+  url: https://release-assets.githubusercontent.com
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  name: GitLab
+  url: https://gitlab.com
+  verified: false
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Node.js
+  url: https://nodejs.org/dist/index.json
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 200
+  name: Lets Encrypt
+  url: https://acme-v02.api.letsencrypt.org/directory
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+scoring:
+  all: false
+  developer: true
+  filtering-only: false
+  online-shop: true
+title: Code and Development Tools

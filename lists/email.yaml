@@ -1,0 +1,47 @@
+entries:
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  name: SendGrid
+  url: https://api.sendgrid.com/v3/user/profile
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  name: Mailgun
+  url: https://api.mailgun.net/v3/domains
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 401
+  name: Resend
+  url: https://api.resend.com/domains
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 220
+  name: Gmail 465
+  url: smtps://smtp.gmail.com:465
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+- critical: false
+  domestic: false
+  expected_codes:
+  - 220
+  name: Gmail 587
+  url: smtp://smtp.gmail.com:587
+  verified: true
+  verified_at: '2026-12-17T23:50:22+00:00'
+scoring:
+  all: false
+  developer: false
+  filtering-only: false
+  online-shop: true
+title: Email
