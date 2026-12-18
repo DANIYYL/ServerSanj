@@ -36,3 +36,7 @@ class Result:
 @dataclass
 class ServerInfo:
     country: str | None = None
+    ipv4: str | None = None
+    ipv6: str | None = None
+    asn: int | str | None = None
+    organization: str | None = None

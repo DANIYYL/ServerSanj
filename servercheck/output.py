@@ -56,7 +56,9 @@ class RunOutput:
                     "duration": round(monotonic() - self.tick, 3),
                     "status": "INCOMPLETE" if incomplete else "COMPLETE",
                     "profile": self.profile, "tests": self.selected},
-            "system_info": {}, "availability": availability,
+            "system_info": {r.test_id.removeprefix("info."): r.metrics
+                            for r in results if r.test_id.startswith("info.")},
+            "availability": availability,
             "results": [asdict(r) for r in results], "verdict": None,
         }
         (self.path / "report.json").write_text(

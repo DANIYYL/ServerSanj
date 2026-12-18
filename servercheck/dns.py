@@ -7,30 +7,29 @@ from threading import BoundedSemaphore, Thread
 WORKERS = BoundedSemaphore(32)
 
 
-async def resolve(host: str, port: int) -> list[str]:
+async def system_lookup(lookup_fn):
     if not WORKERS.acquire(blocking=False):
         raise OSError("System DNS resolver is busy")
     loop = asyncio.get_running_loop()
     result = loop.create_future()
 
-    def deliver(addresses: list[str], error: Exception | None) -> None:
+    def deliver(answer, error: Exception | None) -> None:
         if not result.done():
             if error is None:
-                result.set_result(addresses)
+                result.set_result(answer)
             else:
                 result.set_exception(error)
 
     def lookup() -> None:
         try:
-            records = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-            addresses = list(dict.fromkeys(record[4][0] for record in records))
+            answer = lookup_fn()
             error = None
         except Exception as exc:
-            addresses, error = [], exc
+            answer, error = None, exc
         finally:
             WORKERS.release()
         try:
-            loop.call_soon_threadsafe(deliver, addresses, error)
+            loop.call_soon_threadsafe(deliver, answer, error)
         except RuntimeError:
             # The run can end before the operating system finishes a DNS lookup.
             pass
@@ -41,3 +40,11 @@ async def resolve(host: str, port: int) -> list[str]:
         WORKERS.release()
         raise
     return await result
+
+
+async def resolve(host: str, port: int) -> list[str]:
+    def addresses() -> list[str]:
+        records = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+        return list(dict.fromkeys(record[4][0] for record in records))
+
+    return await system_lookup(addresses)

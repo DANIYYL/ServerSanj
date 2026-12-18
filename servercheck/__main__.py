@@ -110,7 +110,8 @@ def main() -> int:
                       disk_path=getattr(args, "disk_path", None))
         if args.command == "verify-lists":
             results, incomplete = asyncio.run(run_with_signals(
-                registry, list(registry), config, lambda *args: None,
+                registry, [t for t in registry if t.startswith("avail.")], config,
+                lambda *args: None,
                 lambda test, fraction, note: print(f"{test}: {fraction:.0%} {note}", flush=True)
                 if fraction == 1 else None,
             ))

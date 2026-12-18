@@ -3,7 +3,6 @@ import json
 import socket
 import ssl
 from time import monotonic
-from time import monotonic
 from urllib.parse import urlsplit, urlencode
 
 from .detect import non_public
@@ -30,7 +29,7 @@ async def smtp_reply(reader=None, sock=None):
     raise ValueError("Too many SMTP lines")
 
 
-async def http(reader, writer, url, evidence, limit):
+async def http(reader, writer, url, evidence, limit, download=False):
     target = url.path or "/"
     if url.query:
         target += "?" + url.query
@@ -61,33 +60,54 @@ async def http(reader, writer, url, evidence, limit):
     if headers.get("location"):
         evidence["location"] = headers["location"]
     evidence["stage"] = "download"
+    if download and (code not in (200, 206) or
+                     "text/html" in headers.get("content-type", "").lower()):
+        raise ValueError(f"Unexpected download response (HTTP {code})")
+    if download:
+        evidence["bytes"] = 0
     body = bytearray()
+
+    async def receive(size, exact=True):
+        while size:
+            part = await reader.read(min(size, 65536))
+            if not part:
+                if exact:
+                    raise EOFError("Incomplete HTTP body")
+                break
+            size -= len(part)
+            if download:
+                evidence["bytes"] += len(part)
+            else:
+                body.extend(part)
+
+    def remaining():
+        return limit - (evidence["bytes"] if download else len(body))
+
     if evidence["code"] not in (204, 304):
         if headers.get("transfer-encoding", "").lower() == "chunked":
-            while len(body) < limit:
+            while remaining():
                 size = int((await reader.readline()).split(b";")[0], 16)
                 if size == 0:
                     break
                 if size < 0:
                     raise ValueError("Invalid chunk")
-                body.extend(await reader.readexactly(min(limit - len(body), size)))
-                if len(body) < limit:
+                await receive(min(remaining(), size))
+                if remaining():
                     await reader.readexactly(2)
         elif "content-length" in headers:
             size = int(headers["content-length"])
-            body.extend(await reader.readexactly(min(limit, size)))
+            if size < 0:
+                raise ValueError("Invalid content length")
+            await receive(min(remaining(), size))
         else:
-            while len(body) < limit:
-                part = await reader.read(limit - len(body))
-                if not part:
-                    break
-                body.extend(part)
-    evidence["bytes"] = len(body)
+            await receive(remaining(), exact=False)
+    if not download:
+        evidence["bytes"] = len(body)
     evidence["stage"] = "HTTP"
     return body.decode("utf8", "replace"), headers.get("location", "")
 
 
-async def exchange(url, ips, port, ev, limit, use_sni=True):
+async def exchange(url, ips, port, ev, limit, use_sni=True, download=False):
     ev["stage"] = "TCP"
     loop = asyncio.get_running_loop()
     async def connect():
@@ -144,7 +164,7 @@ async def exchange(url, ips, port, ev, limit, use_sni=True):
             ev["code"] = 220 if url.scheme == "smtp" else await smtp_reply(reader)
             return "", ""
         ev["stage"] = "HTTP"
-        return await http(reader, writer, url, ev, limit)
+        return await http(reader, writer, url, ev, limit, download=download)
     finally:
         if writer:
             writer.close()

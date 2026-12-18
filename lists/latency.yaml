@@ -1,0 +1,10 @@
+international:
+  - {host: www.google.com, port: 443}
+  - {host: www.cloudflare.com, port: 443}
+  - {host: www.wikipedia.org, port: 443}
+  - {host: github.com, port: 443}
+domestic:
+  - {host: www.digikala.com, port: 443}
+  - {host: www.aparat.com, port: 443}
+  - {host: www.isna.ir, port: 443}
+  - {host: www.irna.ir, port: 443}

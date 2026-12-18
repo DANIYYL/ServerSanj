@@ -1,0 +1,8 @@
+primary: portquiz.net
+fallbacks:
+  22: [github.com]
+  25: [gmail-smtp-in.l.google.com, alt1.gmail-smtp-in.l.google.com]
+  465: [smtp.gmail.com]
+  587: [smtp.gmail.com]
+  80: [www.cloudflare.com]
+  443: [www.cloudflare.com]

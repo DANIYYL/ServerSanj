@@ -28,10 +28,11 @@ def test_sets_and_profiles(tmp_path):
     assert sets["payment"]["scoring"]["online-shop"]
     assert not sets["payment"]["scoring"]["developer"]
     registry = build_registry(sets)
-    assert set(registry) == {"avail." + name for name in sets}
-    assert all(test.est_seconds > 0 for test in registry.values())
-    assert select(registry, "filtering-only", [], []) == list(registry)
-    assert select(registry, "online-shop", ["social"], ["avail.ai"]) == ["avail.ai", "avail.social"]
+    assert {t for t in registry if t.startswith("avail.")} == {"avail." + name for name in sets}
+    assert all(test.est_seconds >= 0 for test in registry.values())
+    info = [t for t in registry if t.startswith("info.")]
+    assert select(registry, "filtering-only", [], []) == info + ["avail." + name for name in sets]
+    assert select(registry, "online-shop", ["social"], ["avail.ai"]) == info + ["avail.ai", "avail.social"]
 
 
 def test_threshold_overrides(tmp_path):
@@ -117,11 +118,11 @@ def test_availability_concurrency_and_progress(monkeypatch):
     entries = {str(i): dict(name=str(i), critical=False) for i in range(20)}
     sets = {name: dict(title=name, entries=entries) for name in ("a", "b")}
     registry = build_registry(sets)
-    results, incomplete = asyncio.run(execute(registry, list(registry), {"sets": sets},
+    results, incomplete = asyncio.run(execute(registry, ["avail." + name for name in sets], {"sets": sets},
         asyncio.Event(), lambda *args: None, lambda *args: calls.append(args)))
     assert not incomplete
     assert len(results) == 40 and peak == 16
-    assert {test for test, fraction, _ in calls if fraction == 1} == set(registry)
+    assert {test for test, fraction, _ in calls if fraction == 1} == {"avail.a", "avail.b"}
 
 
 def test_verify_preserves_existing_verifications(tmp_path):
@@ -179,7 +180,7 @@ def test_failed_availability_entry_does_not_stop_its_set(monkeypatch):
     entries = {name: dict(name=name, critical=False) for name in ("fails", "works")}
     sets = {"iran-filtering": dict(title="Filtering", entries=entries)}
     registry = build_registry(sets)
-    results, incomplete = asyncio.run(execute(registry, list(registry), {"sets": sets},
+    results, incomplete = asyncio.run(execute(registry, ["avail." + name for name in sets], {"sets": sets},
         asyncio.Event(), lambda *args: None, lambda *args: None))
     assert not incomplete
     assert {row.metrics["name"]: row.status for row in results} == {

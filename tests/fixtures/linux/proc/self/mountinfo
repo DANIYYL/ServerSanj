@@ -1,0 +1,2 @@
+42 1 8:11 / / rw,noatime shared:1 - ext4 /dev/sda11 rw,commit=60
+43 40 0:28 / /dev/shm rw,nosuid,nodev shared:3 - tmpfs tmpfs rw,inode64,huge=advise,usrquota
