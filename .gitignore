@@ -8,3 +8,5 @@ servercheck-reports/
 
 *.egg-info/
 build/
+
+/compare.html

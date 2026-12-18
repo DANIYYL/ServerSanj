@@ -8,12 +8,13 @@ from textual.widgets import Button, DataTable, Log, Static, Tabs
 
 from servercheck.__main__ import parser
 from servercheck.demo import demo_registry
+from servercheck.config import load_thresholds
 from servercheck.tui import ServerCheckApp
 
 
 def demo_app(tmp_path, *, is_root=False):
     args = parser().parse_args(["run", "--demo", "--out", str(tmp_path)])
-    return ServerCheckApp(args, demo_registry(), {"sets": {}}, is_root=is_root)
+    return ServerCheckApp(args, demo_registry(), {"sets": {}, "thresholds": load_thresholds()}, is_root=is_root)
 
 
 def test_startup_and_toggling(tmp_path):
@@ -99,7 +100,8 @@ def test_run_demo(tmp_path, size, is_root):
                 assert percentage.render() == "100%"
                 assert percentage.region.right <= line.region.right
             assert not app.query_one("#run", Button).disabled
-            assert "verdict arrives in P4" in str(app.query_one("#verdict", Static).render())
+            assert "BUY · 100/100 · low confidence" in str(app.query_one("#verdict", Static).render())
+            assert str(tmp_path / "report.html") in str(app.query_one("#output-path", Static).render())
             report = json.loads((tmp_path / "report.json").read_text())
             assert report["run"]["status"] == "COMPLETE"
             assert [row["status"] for row in report["results"]] == [
@@ -141,6 +143,8 @@ def test_cancel_saves_partial_report_and_cleans_up(tmp_path, use_interrupt):
             assert app.rows["demo.sleep"].cancelled
             report = json.loads((tmp_path / "report.json").read_text())
             assert report["run"]["status"] == "INCOMPLETE"
+            assert report["run"]["not_run"] == ["demo.sleep", "demo.failure", "demo.root"]
+            assert "INCOMPLETE" in (tmp_path / "report.html").read_text()
             assert [row["test_id"] for row in report["results"]] == ["info.demo"]
             if use_interrupt:
                 await pilot.press("ctrl+c")

@@ -24,3 +24,9 @@ throttle_ratio: {good_at_least: 0.8, poor_at_least: 0.6}
 ntp_offset_ms: {good_below: 100, ok_below: 500, poor_below: 1000}
 # Successful DNS queries as a percentage. Any tampering is BAD.
 dns: {poor_below: 90, tampering_grade: BAD}
+# Verdict score and deductions per test or availability entry.
+score: {start: 100, poor_test: 5, bad_test: 15, critical_entry: 10, other_entry: 2, skip_below: 50, buy_at_least: 85}
+# Percentage of critical checks with conclusive results.
+confidence: {high_at_least: 90, medium_at_least: 60}
+# A completed system resolver survey with this success rate or lower is broken.
+critical_dns: {broken_at_most: 0}

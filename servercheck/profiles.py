@@ -28,3 +28,10 @@ def select(registry, profile: str, sets: list[str], tests: list[str]) -> list[st
             )
         )
     ]
+
+
+def critical_tests(profile: str) -> set[str]:
+    tests = {"net.ports", "dns.quality", "hw.disk", "hw.cpu", "net.throttle"}
+    if profile == "online-shop":
+        tests.add("iran.reach")
+    return tests

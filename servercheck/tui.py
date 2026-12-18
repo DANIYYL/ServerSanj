@@ -2,6 +2,7 @@ import asyncio
 import os
 import signal
 import socket
+from importlib.resources import files
 from pathlib import Path
 from time import monotonic
 
@@ -20,7 +21,7 @@ from .tui_widgets import ProgressLine, TestRow, TestTree, group_tests, sends_ip
 
 
 class ServerCheckApp(App):
-    CSS_PATH = "tui.tcss"
+    CSS = files("servercheck").joinpath("tui.tcss").read_text(encoding="utf-8")
     ENABLE_COMMAND_PALETTE = False
     BINDINGS = [
         Binding("space", "toggle", "Toggle", priority=True),
@@ -65,7 +66,7 @@ class ServerCheckApp(App):
                         yield Static("Highlight a test to see its details.", id="description", markup=False)
                     yield Log(id="run-log")
                     with Vertical(id="results"):
-                        yield Static("verdict arrives in P4", id="verdict", markup=False)
+                        yield Static(id="verdict", markup=False)
                         yield Static(id="output-path", markup=False)
                         yield DataTable(id="result-table")
         yield self.overall
@@ -198,6 +199,7 @@ class ServerCheckApp(App):
         self.query_one(Log).clear()
         self.query_one(DataTable).clear()
         self.query_one("#output-path", Static).update("")
+        self.query_one("#verdict", Static).update("")
         if self.has_class("compact"):
             self.query_one(Tabs).active = "tests-tab"
         self.refresh_selection()
@@ -207,7 +209,9 @@ class ServerCheckApp(App):
     @work
     async def run_tests(self, cancel):
         log_widget = self.query_one(Log)
-        output = RunOutput(self.args, self.profile, list(self.rows), self.config, log_widget.write_line)
+        expected = select(self.registry, self.profile, [], [])
+        output = RunOutput(self.args, self.profile, list(self.rows), self.config, log_widget.write_line,
+                           expected=expected)
 
         def started(test_id):
             self.rows[test_id].start = monotonic()
@@ -218,6 +222,7 @@ class ServerCheckApp(App):
             self.refresh_progress()
 
         def finished(test_id, results):
+            output.completed.add(test_id)
             row = self.rows[test_id]
             row.end = monotonic()
             row.fraction = 1
@@ -235,7 +240,7 @@ class ServerCheckApp(App):
                     is_root=self.is_root, started=started, finished=finished,
                 )
                 output.finish(results, incomplete)
-            self.output_path = output.path.resolve()
+            self.output_path = output.path.resolve() / "report.html"
             self.show_results(results, incomplete, output)
         except OSError as exc:
             self.notify(output.clean(str(exc)), title="Could not save run", severity="error")
@@ -260,7 +265,14 @@ class ServerCheckApp(App):
             name = result.metrics.get("name")
             detail = f"{name} — {result.summary}" if name else result.summary
             table.add_row(Text(result.test_id), Text(result.status.value), Text(output.clean(detail)))
-        label = "Incomplete" if incomplete else "Complete"
+        verdict = output.report["verdict"]
+        if verdict:
+            text = (f"{verdict['label']} · {verdict['score']}/100 · "
+                    f"{verdict['confidence']} confidence ({verdict['coverage_pct']:g}% coverage)")
+        else:
+            text = "Availability summary"
+        self.query_one("#verdict", Static).update(text)
+        label = output.report["run"]["status"]
         self.query_one("#output-path", Static).update(output.clean(f"{label} · {self.output_path}"))
         self.query_one(Tabs).active = "results-tab"
 
@@ -316,7 +328,7 @@ class ServerCheckApp(App):
                 return
         except OSError:
             pass
-        self.notify("Use the output path shown in Results.", title="Could not open report folder")
+        self.notify("Use the output path shown in Results.", title="Could not open report")
 
     @on(Button.Pressed)
     def control_pressed(self, event: Button.Pressed):

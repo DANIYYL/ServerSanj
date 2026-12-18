@@ -18,5 +18,5 @@ version = {attr = "servercheck.__version__"}
 dependencies = {file = ["requirements.txt"]}
 
 [tool.setuptools.package-data]
-servercheck = ["*.tcss", "thresholds.yaml"]
+servercheck = ["*.tcss", "*.css", "thresholds.yaml"]
 lists = ["*.yaml"]

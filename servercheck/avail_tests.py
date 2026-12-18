@@ -34,19 +34,23 @@ def connectivity(results: list[Result], role: str) -> str:
     return "cut"
 
 
+def failure_stages(results: list[Result]) -> list[str]:
+    failures = set()
+    for result in results:
+        for attempt in result.evidence:
+            if attempt.get("status") in SUCCESS or "stage" not in attempt:
+                continue
+            stage = attempt.get("failure_stage", attempt["stage"])
+            failures.add("TLS-SNI" if stage == "TLS" else stage)
+    return sorted(failures)
+
+
 def summary(results: list[Result], name: str) -> str:
     line = "  ".join(f"{label} {count}" for label, count in counts(results).items())
     if name == "iran-filtering" and results:
-        failures = set()
-        for result in results:
-            for attempt in result.evidence:
-                if attempt.get("status") in SUCCESS or "stage" not in attempt:
-                    continue
-                stage = attempt.get("failure_stage", attempt["stage"])
-                failures.add("TLS-SNI" if stage == "TLS" else stage)
         line = (f"International: {connectivity(results, 'foreign')}  "
                 f"Domestic: {connectivity(results, 'domestic')}  "
-                f"Failures: {', '.join(sorted(failures)) or 'none'}  |  {line}")
+                f"Failures: {', '.join(failure_stages(results)) or 'none'}  |  {line}")
     return line
 
 

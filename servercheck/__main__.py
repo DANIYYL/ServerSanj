@@ -35,10 +35,13 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--debug", action="store_true")
     commands.add_parser("list-tests", help="List tests and estimated durations")
     commands.add_parser("verify-lists", help="Verify built-in URLs and update positive results")
+    compare = commands.add_parser("compare", help="Compare two JSON reports")
+    compare.add_argument("a", type=Path)
+    compare.add_argument("b", type=Path)
     return cli
 
 
-async def run_with_signals(registry, selected, config, log, progress):
+async def run_with_signals(registry, selected, config, log, progress, **callbacks):
     loop = asyncio.get_running_loop()
     cancel = asyncio.Event()
     installed = []
@@ -51,7 +54,7 @@ async def run_with_signals(registry, selected, config, log, progress):
         loop.add_signal_handler(sig, stop)
         installed.append(sig)
     try:
-        return await execute(registry, selected, config, cancel, log, progress)
+        return await execute(registry, selected, config, cancel, log, progress, **callbacks)
     finally:
         for sig in installed:
             loop.remove_signal_handler(sig)
@@ -79,18 +82,23 @@ def run_cli(args, registry, config):
     if needs_root and os.geteuid() != 0:
         print("Tests that need root: " + ", ".join(needs_root))
 
-    with RunOutput(args, args.profile, selected, config) as output:
+    expected = select(registry, args.profile, [], [])
+    with RunOutput(args, args.profile, selected, config, expected=expected) as output:
         def progress(test_id, fraction, note):
             line = f"{fraction:>4.0%}  {note}"
             print(output.clean(f"{test_id:23} {line}"), flush=True)
             output.log("INFO", test_id, line)
 
         results, incomplete = asyncio.run(
-            run_with_signals(registry, selected, config, output.log, progress)
+            run_with_signals(registry, selected, config, output.log, progress,
+                             finished=lambda test_id, _: output.completed.add(test_id))
         )
-        output.finish(results, incomplete)
+        report = output.finish(results, incomplete)
     render_results(selected, results, output.clean)
-    print(output.clean(f"Output: {output.path}"))
+    if report["verdict"]:
+        verdict = report["verdict"]
+        print(f'{verdict["label"]} · {verdict["score"]}/100 · {verdict["confidence"]} confidence')
+    print(output.clean(f"Output: {output.path / 'report.html'}"))
     return 130 if incomplete else 0
 
 
@@ -100,6 +108,10 @@ def main() -> int:
     if args.command is None:
         args = cli.parse_args(["run", *(["--demo"] if args.demo else [])])
     try:
+        if args.command == "compare":
+            from .compare import compare_files
+            compare_files(args.a, args.b)
+            return 0
         sets = load(ROOT / "lists" if args.command == "verify-lists" else None)
         registry = build_registry(sets)
         if args.command == "list-tests":
