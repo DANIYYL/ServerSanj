@@ -9,7 +9,7 @@ from ruamel.yaml import YAML
 from .profiles import scoring_flags
 
 ROOT = Path(__file__).resolve().parent.parent
-AUXILIARY_LISTS = {"sanctions", "latency", "speed", "dnsbl", "ports", "dns", "traceroute", "docker"}
+AUXILIARY_LISTS = {"sanctions", "latency", "speed", "dnsbl", "ports", "dns", "traceroute", "docker", "containers-pull"}
 
 
 def read_yaml(path) -> dict:

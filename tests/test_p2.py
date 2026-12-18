@@ -62,7 +62,11 @@ def test_threshold_boundaries(metric, value, expected):
 
 
 def test_registry_has_every_p2_test():
-    registry = build_registry({})
+    from servercheck.p2 import register
+    from servercheck.registry import Registry
+
+    registry = Registry()
+    register(registry)
     assert set(registry) == {
         "info.system", "info.cpu", "info.memory", "info.disks", "info.network", "info.ip",
         "hw.cpu", "hw.memory", "hw.disk", "net.latency", "net.speed", "net.ports",

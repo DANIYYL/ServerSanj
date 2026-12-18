@@ -2,6 +2,7 @@
 import asyncio
 from importlib.resources import files
 import math
+import os
 from time import monotonic
 
 from .config import load_thresholds, read_yaml
@@ -66,14 +67,26 @@ def skipped(ctx: Context, test_id: str, start: float, reason: str) -> list[Resul
                   status=Status.SKIPPED, skipped_reason=reason)
 
 
-async def command(*args: str, timeout: float) -> tuple[int, str]:
+async def command(*args: str, timeout: float, inherit_env: bool = False, on_line=None) -> tuple[int, str]:
     proc = await asyncio.create_subprocess_exec(
         *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-        env={"LC_ALL": "C"},
+        env={**(os.environ if inherit_env else {}), "LC_ALL": "C"},
     )
+    async def collect():
+        if on_line is None:
+            output, _ = await proc.communicate()
+            return output.decode(errors="replace")
+        lines = []
+        async for line in proc.stdout:
+            decoded = line.decode(errors="replace")
+            lines.append(decoded)
+            on_line(decoded)
+        await proc.wait()
+        return "".join(lines)
+
     try:
-        output, _ = await asyncio.wait_for(proc.communicate(), timeout)
-        return proc.returncode, output.decode(errors="replace")
+        output = await asyncio.wait_for(collect(), timeout)
+        return proc.returncode, output
     finally:
         if proc.returncode is None:
             try:

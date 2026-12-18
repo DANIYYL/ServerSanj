@@ -31,7 +31,7 @@ def test_sets_and_profiles(tmp_path):
     assert {t for t in registry if t.startswith("avail.")} == {"avail." + name for name in sets}
     assert all(test.est_seconds >= 0 for test in registry.values())
     info = [t for t in registry if t.startswith("info.")]
-    assert select(registry, "filtering-only", [], []) == info + ["avail." + name for name in sets]
+    assert select(registry, "filtering-only", [], []) == info + ["dns.quality"] + ["avail." + name for name in sets]
     assert select(registry, "online-shop", ["social"], ["avail.ai"]) == info + ["avail.ai", "avail.social"]
 
 

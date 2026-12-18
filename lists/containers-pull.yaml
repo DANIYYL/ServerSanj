@@ -1,0 +1,13 @@
+images:
+  - name: Docker Hub
+    registry: registry-1.docker.io
+    repository: library/busybox
+    reference: "1.37.0"
+  - name: GitHub Container Registry
+    registry: ghcr.io
+    repository: oras-project/oras
+    reference: v1.2.3
+  - name: Quay
+    registry: quay.io
+    repository: prometheus/busybox
+    reference: latest

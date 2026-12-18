@@ -94,10 +94,11 @@ async def run_set(name: str, ctx: Context) -> list[Result]:
 
 
 def build_registry(sets: dict) -> Registry:
-    from .p2 import register
+    from . import p2, p3
 
     registry = Registry()
-    register(registry)
+    p2.register(registry)
+    p3.register(registry)
     for name, group in sets.items():
         registry.register(Test(
             id="avail." + name, group="avail", title=group["title"],
