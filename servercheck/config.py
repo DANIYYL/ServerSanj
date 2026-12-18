@@ -84,7 +84,7 @@ def load_patterns() -> dict:
 
 
 def load_thresholds(path: Path | None = None) -> dict:
-    defaults = read_yaml(ROOT / "thresholds.yaml")
+    defaults = read_yaml(files("servercheck").joinpath("thresholds.yaml"))
     if path is None:
         sidecar = Path(sys.argv[0]).resolve().parent / "thresholds.yaml"
         path = sidecar if sidecar.is_file() and sidecar != ROOT / "thresholds.yaml" else None

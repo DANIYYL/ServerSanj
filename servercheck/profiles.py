@@ -20,10 +20,10 @@ def select(registry, profile: str, sets: list[str], tests: list[str]) -> list[st
         raise ValueError("Unknown tests: " + ", ".join(sorted(unknown)))
     return [
         test.id for test in registry.values()
-        if test.locked_on or (
+        if test.locked_on or test.id.startswith("info.") or (
             test.id in requested if requested else (
                 profile != "filtering-only"
-                or test.id.startswith(("info.", "avail."))
+                or test.id.startswith("avail.")
                 or test.id == "dns.quality"
             )
         )

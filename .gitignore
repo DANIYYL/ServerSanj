@@ -5,3 +5,6 @@ __pycache__/
 dist/
 
 servercheck-reports/
+
+*.egg-info/
+build/

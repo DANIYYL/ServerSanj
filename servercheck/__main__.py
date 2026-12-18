@@ -1,20 +1,16 @@
 import argparse
 import asyncio
-from dataclasses import asdict
-from datetime import datetime, timezone
-import json
 import os
 from pathlib import Path
 import signal
-from time import monotonic
+import sys
 
 from ruamel.yaml.error import YAMLError
 
-from . import __version__
-from .avail_tests import build_registry, counts, summary
+from .avail_tests import build_registry, summary
 from .config import ROOT, load, load_patterns, load_thresholds
+from .output import RunOutput
 from .profiles import PROFILES, select
-from .redact import redact
 from .runner import execute
 from .verify import update_lists
 
@@ -25,8 +21,10 @@ def csv(value: str) -> list[str]:
 
 def parser() -> argparse.ArgumentParser:
     cli = argparse.ArgumentParser(prog="servercheck", description="ServerCheck diagnostics")
+    cli.add_argument("--demo", action="store_true", help=argparse.SUPPRESS)
     commands = cli.add_subparsers(dest="command")
     run = commands.add_parser("run", help="Run selected diagnostics")
+    run.add_argument("--demo", action="store_true", default=argparse.SUPPRESS, help=argparse.SUPPRESS)
     run.add_argument("--profile", choices=PROFILES, default="online-shop")
     run.add_argument("--sets", type=csv, default=[])
     run.add_argument("--tests", type=csv, default=[])
@@ -77,50 +75,22 @@ def render_results(selected, results, clean):
 
 def run_cli(args, registry, config):
     selected = select(registry, args.profile, args.sets, args.tests)
-    start = datetime.now().astimezone()
-    tick = monotonic()
-    out = args.out or Path("servercheck-reports") / start.strftime("%Y%m%d-%H%M%S")
-    out.mkdir(parents=True, exist_ok=True)
-    clean = redact if args.redact else lambda value: value
     needs_root = [t for t in selected if registry[t].needs_root]
     if needs_root and os.geteuid() != 0:
         print("Tests that need root: " + ", ".join(needs_root))
 
-    with (out / "run.log").open("w", encoding="utf-8") as logfile:
-        def log(level, test_id, message):
-            if level == "DEBUG" and not args.debug:
-                return
-            timestamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
-            print(clean(f"{timestamp} {level} [{test_id}] {message}"), file=logfile, flush=True)
-
+    with RunOutput(args, args.profile, selected, config) as output:
         def progress(test_id, fraction, note):
             line = f"{fraction:>4.0%}  {note}"
-            print(clean(f"{test_id:23} {line}"), flush=True)
-            log("INFO", test_id, line)
+            print(output.clean(f"{test_id:23} {line}"), flush=True)
+            output.log("INFO", test_id, line)
 
-        results, incomplete = asyncio.run(run_with_signals(registry, selected, config, log, progress))
-        log("INFO", "run", "Incomplete" if incomplete else "Complete")
-    availability = {}
-    for test_id in selected:
-        if not test_id.startswith("avail."):
-            continue
-        name = test_id.removeprefix("avail.")
-        rows = [r for r in results if r.test_id == test_id and "role" in r.metrics]
-        availability[name] = {
-            "counts": counts(rows),
-            "summary": summary(rows, name),
-            "affects_score": config["sets"][name]["scoring"][args.profile],
-        }
-    report = {
-        "schema_version": 1, "tool_version": __version__,
-        "run": {"started_at": start.isoformat(), "duration": round(monotonic() - tick, 3),
-                "status": "INCOMPLETE" if incomplete else "COMPLETE", "profile": args.profile,
-                "tests": selected},
-        "system_info": {}, "availability": availability, "results": [asdict(r) for r in results], "verdict": None,
-    }
-    (out / "report.json").write_text(json.dumps(clean(report), indent=2) + "\n", encoding="utf-8")
-    render_results(selected, results, clean)
-    print(clean(f"Output: {out}"))
+        results, incomplete = asyncio.run(
+            run_with_signals(registry, selected, config, output.log, progress)
+        )
+        output.finish(results, incomplete)
+    render_results(selected, results, output.clean)
+    print(output.clean(f"Output: {output.path}"))
     return 130 if incomplete else 0
 
 
@@ -128,7 +98,7 @@ def main() -> int:
     cli = parser()
     args = cli.parse_args()
     if args.command is None:
-        args = cli.parse_args(["run"])
+        args = cli.parse_args(["run", *(["--demo"] if args.demo else [])])
     try:
         sets = load(ROOT / "lists" if args.command == "verify-lists" else None)
         registry = build_registry(sets)
@@ -150,6 +120,12 @@ def main() -> int:
                 print("Entries still to confirm:")
                 print("\n".join(unconfirmed))
             return 130 if incomplete else 0
+        if args.demo:
+            from .demo import demo_registry
+            registry = demo_registry()
+        if not args.no_tui and sys.stdin.isatty() and sys.stdout.isatty():
+            from .tui import ServerCheckApp, run_terminal
+            return asyncio.run(run_terminal(ServerCheckApp(args, registry, config)))
         return run_cli(args, registry, config)
     except (OSError, ValueError, TypeError, KeyError, YAMLError) as exc:
         cli.error(str(exc))

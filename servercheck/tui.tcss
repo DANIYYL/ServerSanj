@@ -1,0 +1,37 @@
+Screen { layout: vertical; }
+#heading {
+    background: $primary-darken-2;
+    color: $text;
+    text-style: bold;
+    padding: 0 1;
+    height: 1;
+}
+#root-warning {
+    background: $warning;
+    color: $background;
+    padding: 0 1;
+    height: auto;
+    max-height: 3;
+}
+#workspace { height: 1fr; }
+#test-tree { width: 48; height: 1fr; border: round $primary; }
+#right-pane { width: 1fr; height: 1fr; border: round $primary; }
+.compact #test-tree { width: 1fr; border: none; }
+.compact #right-pane { border: none; }
+#views { height: 1fr; }
+#details { height: 1fr; padding: 1; }
+#run-log { height: 1fr; padding: 0 1; }
+#results { height: 1fr; }
+#verdict, #output-path { height: auto; padding: 0 1; }
+#verdict { text-style: bold; color: $accent; }
+#output-path { max-height: 3; }
+#result-table { height: 1fr; }
+#progress-groups { height: auto; max-height: 5; }
+.compact #progress-groups { max-height: 2; }
+.progress-line { height: 1; padding: 0 1; }
+.progress-line > Label { width: 32; text-overflow: ellipsis; }
+.progress-line ProgressBar { width: 1fr; }
+#controls { height: 3; }
+#controls Button { min-width: 7; width: auto; margin-right: 1; }
+.compact.show-tests #right-pane { dock: top; height: 2; width: 1fr; }
+.progress-line ProgressBar > Bar { width: 1fr; }

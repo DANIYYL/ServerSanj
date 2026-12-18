@@ -1,1 +1,10 @@
 ruamel.yaml==0.19.1
+textual==6.6.0
+rich==15.0.0
+markdown-it-py==4.4.0
+mdit-py-plugins==0.8.0
+mdurl==0.1.2
+linkify-it-py==2.2.2
+platformdirs==4.9.4
+Pygments==2.19.2
+typing_extensions==4.16.0

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "servercheck"
+dynamic = ["version", "dependencies"]
+requires-python = ">=3.10"
+
+[project.scripts]
+servercheck = "servercheck.__main__:main"
+
+[tool.setuptools]
+packages = ["servercheck", "lists"]
+
+[tool.setuptools.dynamic]
+version = {attr = "servercheck.__version__"}
+dependencies = {file = ["requirements.txt"]}
+
+[tool.setuptools.package-data]
+servercheck = ["*.tcss", "thresholds.yaml"]
+lists = ["*.yaml"]

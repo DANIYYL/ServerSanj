@@ -18,7 +18,9 @@ GROUP_ORDER = (
 async def execute(registry: Registry, selected: list[str], config: dict,
                   cancel: asyncio.Event, log: Callable, progress: Callable,
                   watchdog: float = 900, is_root: bool | None = None,
-                  temp_parent: Path | None = None) -> tuple[list[Result], bool]:
+                  temp_parent: Path | None = None, *,
+                  started: Callable = lambda test_id: None,
+                  finished: Callable = lambda test_id, rows: None) -> tuple[list[Result], bool]:
     if is_root is None:
         is_root = os.geteuid() == 0
     results = []
@@ -33,23 +35,27 @@ async def execute(registry: Registry, selected: list[str], config: dict,
                 cancel=cancel, config=config, tmpdir=Path(temp), is_root=is_root,
                 server=server, slots=slots,
             )
+            started(test_id)
             start = monotonic()
             if test.needs_root and not is_root:
-                results.append(Result(test_id, Status.SKIPPED, "Needs root", skipped_reason="needs root"))
+                rows = [Result(test_id, Status.SKIPPED, "Needs root", skipped_reason="needs root")]
                 ctx.progress(1, "Skipped: needs root")
-                return
-            try:
-                results.extend(await test.run(ctx))
-            except asyncio.CancelledError:
-                results.extend(ctx.partial)
-                raise
-            except Exception as exc:
-                results.extend(ctx.partial)
-                ctx.log("ERROR", traceback.format_exc())
-                results.append(Result(test_id, Status.ERROR, "Test failed. See run.log.",
-                                      evidence=[{"error": f"{type(exc).__name__}: {exc}"}],
-                                      duration=monotonic() - start))
-                ctx.progress(1, "Error")
+            else:
+                try:
+                    rows = await test.run(ctx)
+                except asyncio.CancelledError:
+                    results.extend(ctx.partial)
+                    raise
+                except Exception as exc:
+                    ctx.log("ERROR", traceback.format_exc())
+                    rows = [*ctx.partial, Result(
+                        test_id, Status.ERROR, "Test failed. See run.log.",
+                        evidence=[{"error": f"{type(exc).__name__}: {exc}"}],
+                        duration=monotonic() - start,
+                    )]
+                    ctx.progress(1, "Error")
+            results.extend(rows)
+            finished(test_id, rows)
 
         async def schedule() -> None:
             for group in dict.fromkeys((*GROUP_ORDER, *(registry[t].group for t in selected))):
