@@ -215,7 +215,8 @@ def test_firewall_command_outputs():
         {"tool": "iptables", "output": "iptables v1.8.9 (nf_tables)", "exit_code": 0},
         {"tool": "iptables", "output": "-P FORWARD DROP\n-N DOCKER\n-N DOCKER-USER", "exit_code": 0},
         {"tool": "iptables-legacy-save", "output": ":FORWARD ACCEPT [0:0]\n-A FORWARD -j DROP", "exit_code": 0},
-        {"tool": "ufw", "output": "Status: active", "exit_code": 0},
+        {"tool": "nft", "output": "chain ufw-user-input {\nchain ufw-user-output {\nchain ufw-user-forward {",
+         "exit_code": 0},
         {"tool": "systemctl", "output": "ActiveState=inactive", "exit_code": 0},
     ]
     state = firewall.firewall_state(observations)
@@ -360,14 +361,17 @@ def test_firewall_prereqs_without_docker(monkeypatch, tmp_path):
         file.write_text(data)
     (sys / "module/br_netfilter").mkdir(parents=True)
 
-    async def inspect(name, *args):
+    async def inspect(name, *args, lock_path=None):
         if name == "iptables":
             output = "iptables v1.8.9 (nf_tables)" if args == ("--version",) else "-P FORWARD ACCEPT"
             return {"tool": name, "output": output, "exit_code": 0}
         return {"tool": name, "reason": "not installed"}
 
     monkeypatch.setattr(firewall, "inspect_command", inspect)
-    row = asyncio.run(firewall.prereq(context(config={"proc_root": proc, "sys_root": sys})))[0]
+    ctx = context(config={"proc_root": proc, "sys_root": sys})
+    ctx.tmpdir = tmp_path
+    ctx.log = lambda *_: None
+    row = asyncio.run(firewall.prereq(ctx))[0]
     assert row.status == Status.OK and row.metrics["ready"]
     assert row.metrics["conntrack_count"] == 600 and row.metrics["conntrack_max"] == 2048
     assert row.metrics["docker_chains"] == []

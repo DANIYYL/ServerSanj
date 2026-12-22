@@ -1,6 +1,8 @@
 from dataclasses import asdict
 from datetime import datetime, timezone
+import fcntl
 import json
+import os
 from pathlib import Path
 from time import monotonic
 
@@ -39,11 +41,28 @@ class RunOutput:
                     index += 1
         else:
             self.path.mkdir(parents=True, exist_ok=True)
-        self.logfile = (self.path / "run.log").open("w", encoding="utf-8")
+        self.directory_fd = os.open(self.path, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            try:
+                fcntl.flock(self.directory_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError as exc:
+                raise OSError(f"Another run is using output directory {self.path}") from exc
+            log_path = self.path / "run.log"
+            self.logfile = log_path.open("w", encoding="utf-8")
+            self.log("DEBUG", "run", f"Output directory: {self.path.resolve()}")
+            self.log("DEBUG", "run", f"Writing {log_path.resolve()}")
+        except BaseException:
+            if hasattr(self, "logfile"):
+                self.logfile.close()
+            os.close(self.directory_fd)
+            raise
         return self
 
     def __exit__(self, *exc):
-        self.logfile.close()
+        try:
+            self.logfile.close()
+        finally:
+            os.close(self.directory_fd)
 
     def log(self, level, test_id, message):
         if level == "DEBUG" and not self.debug:
@@ -90,9 +109,13 @@ class RunOutput:
             "results": [asdict(r) for r in results], "verdict": assess(results, self.profile, self.config),
         }
         report = self.clean(report)
-        (self.path / "report.json").write_text(
+        json_path = self.path / "report.json"
+        html_path = self.path / "report.html"
+        self.log("DEBUG", "run", f"Writing {json_path.resolve()}")
+        json_path.write_text(
             json.dumps(report, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8"
         )
-        (self.path / "report.html").write_text(render_report(report), encoding="utf-8")
+        self.log("DEBUG", "run", f"Writing {html_path.resolve()}")
+        html_path.write_text(render_report(report), encoding="utf-8")
         self.report = report
         return report

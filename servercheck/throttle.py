@@ -92,7 +92,8 @@ async def throttle(ctx):
 
     checkpoint(ctx, 0.08, "Sampling four download streams")
     started = monotonic()
-    deadline = started + WINDOW
+    deadline = start + WINDOW
+    window = deadline - started
     budget = Budget(CAP - preprobe_bytes, started)
 
     async def stream(url, index):
@@ -117,19 +118,19 @@ async def throttle(ctx):
     streams = asyncio.create_task(wait_for_streams())
     cap = asyncio.create_task(budget.done.wait())
     try:
-        for index in range(WINDOW):
-            target = started + index + 1
+        for index in range(math.ceil(window)):
+            target = min(started + index + 1, deadline)
             done, _ = await asyncio.wait((streams, cap), timeout=max(0, target - monotonic()),
                                          return_when=asyncio.FIRST_COMPLETED)
-            elapsed = min(WINDOW, monotonic() - started)
-            checkpoint(ctx, min(0.99, 0.08 + 0.91 * elapsed / WINDOW), f"Sample {index + 1}: {budget.total:,} bytes")
+            elapsed = min(window, monotonic() - started)
+            checkpoint(ctx, min(0.99, 0.08 + 0.91 * elapsed / window), f"Sample {index + 1}: {budget.total:,} bytes")
             if done:
                 break
     finally:
         streams.cancel()
         cap.cancel()
         await asyncio.gather(streams, cap, return_exceptions=True)
-    elapsed = min(WINDOW, monotonic() - started)
+    elapsed = min(window, monotonic() - started)
     series = []
     for index in range(math.ceil(elapsed)):
         seconds = min(1, elapsed - index)
@@ -144,7 +145,7 @@ async def throttle(ctx):
     if budget.done.is_set():
         summary = "Fast line, no throttling seen in the window"
         grading = ()
-    elif elapsed < WINDOW - 0.01:
+    elif elapsed < window - 0.01:
         summary = "Download streams stopped before the full window"
         status = Status.UNKNOWN
         grading = ()

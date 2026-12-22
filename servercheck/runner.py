@@ -26,7 +26,9 @@ async def execute(registry: Registry, selected: list[str], config: dict,
     results = []
     server = ServerInfo()
     slots = asyncio.Semaphore(16)
-    with tempfile.TemporaryDirectory(prefix="servercheck-", dir=temp_parent) as temp:
+    scratch = temp_parent or os.environ.get("TMPDIR") or "/tmp"
+    with tempfile.TemporaryDirectory(prefix="servercheck-", dir=scratch) as temp:
+        log("DEBUG", "run", f"Temporary directory: {temp}")
         async def run_one(test_id: str) -> None:
             test = registry[test_id]
             ctx = Context(
@@ -77,8 +79,9 @@ async def execute(registry: Registry, selected: list[str], config: dict,
             if work.done():
                 await work
             else:
+                if not cancel.is_set():
+                    log("WARNING", "run", f"Watchdog reached the {watchdog:g}-second limit")
                 cancel.set()
-                work.cancel()
         finally:
             work.cancel()
             stop.cancel()

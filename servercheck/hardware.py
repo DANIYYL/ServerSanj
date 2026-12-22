@@ -1,5 +1,6 @@
 """Short, isolated CPU, memory and disk snapshots."""
 import asyncio
+import errno
 from hashlib import sha256
 import json
 import mmap
@@ -148,7 +149,14 @@ async def disk(ctx: Context):
         ctx.log("WARNING", warning)
         checkpoint(ctx, 0, warning)
     # TemporaryFile uses an anonymous inode or unlinks immediately on Linux.
-    with tempfile.TemporaryFile(dir=directory) as file:
+    ctx.log("DEBUG", f"Writing an anonymous temporary disk sample in {directory}")
+    try:
+        file = tempfile.TemporaryFile(dir=directory)
+    except OSError as exc:
+        if exc.errno in (errno.EACCES, errno.EPERM, errno.EROFS, errno.ENOSPC, errno.EDQUOT):
+            return skipped(ctx, test_id, start, f"Cannot create disk sample at {directory}: {exc}")
+        raise
+    with file:
         fd = file.fileno()
         # Include the application root when running from a standalone zipapp.
         app_root = str(Path(__file__).resolve().parent.parent)

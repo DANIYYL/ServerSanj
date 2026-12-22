@@ -72,7 +72,8 @@ def test_registry_isolation_and_root(tmp_path):
     assert not incomplete
     assert [r.status for r in results] == [Status.SKIPPED, Status.ERROR, Status.OK]
     assert results[0].skipped_reason == "needs root"
-    assert "RuntimeError: Mock failure" in logs[0][-1]
+    assert any(level == "ERROR" and "RuntimeError: Mock failure" in message
+               for level, _, message in logs)
     assert json.loads(json.dumps(asdict(results[2])))["grade"] == "GOOD"
 
 

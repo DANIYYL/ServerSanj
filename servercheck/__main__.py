@@ -103,6 +103,9 @@ def run_cli(args, registry, config):
 
 
 def main() -> int:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
     cli = parser()
     args = cli.parse_args()
     if args.command is None:
@@ -141,7 +144,11 @@ def main() -> int:
             return asyncio.run(run_terminal(ServerCheckApp(args, registry, config)))
         return run_cli(args, registry, config)
     except (OSError, ValueError, TypeError, KeyError, YAMLError) as exc:
-        cli.error(str(exc))
+        message = str(exc)
+        if getattr(args, "redact", False):
+            from .redact import redact
+            message = redact(message)
+        cli.error(message)
     except KeyboardInterrupt:
         return 130
 

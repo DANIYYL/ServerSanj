@@ -10,19 +10,21 @@ from .measure import checkpoint, command, result
 from .model import Status
 
 
-async def inspect_command(name, *args):
+async def inspect_command(name, *args, lock_path=None):
     binary = shutil.which(name)
     if not binary:
         return {"tool": name, "reason": "not installed"}
     try:
-        code, output = await command(binary, *args, timeout=1.1)
+        env = {"XTABLES_LOCKFILE": str(lock_path)} if lock_path else None
+        code, output = await command(binary, *args, timeout=1.1, extra_env=env)
         return {"tool": name, "exit_code": code, "output": output.strip()}
     except (OSError, asyncio.TimeoutError) as exc:
         return {"tool": name, "reason": str(exc) or "timeout"}
 
 
 def firewall_state(observations):
-    rules = {row["tool"]: row.get("output", "") for row in observations if row.get("exit_code") == 0}
+    rules = {row["tool"]: row.get("output", "") for row in observations
+             if row.get("exit_code") == 0 and row.get("probe") != "version"}
     version = next((row.get("output", "") for row in observations
                     if row["tool"] == "iptables" and "iptables v" in row.get("output", "")), "")
     backend = "nft" if "nf_tables" in version else "legacy" if version else None
@@ -30,6 +32,10 @@ def firewall_state(observations):
     nft = rules.get("iptables-nft-save", "")
     legacy = rules.get("iptables-legacy-save", "")
     native = rules.get("nft", "")
+    ufw_chains = set(re.findall(r"(?m)^\s*(?:-N |:|chain )(ufw-user-(?:input|output|forward))\b",
+                               "\n".join((standard, nft, legacy, native))))
+    rules_read = any(tool in rules for tool in
+                     ("iptables", "iptables-save", "iptables-legacy-save", "iptables-nft-save", "nft"))
     chains = sorted(set(re.findall(r"(?m)^\s*(?:-N |:|chain )(DOCKER[\w-]*)\b",
                                    "\n".join((standard, nft, legacy, native)))))
     policy = re.search(r"(?im)^(?:-P FORWARD |:FORWARD )([A-Z]+)", standard)
@@ -43,7 +49,7 @@ def firewall_state(observations):
         "iptables_backend": backend, "backend_mismatch": mismatch if backend else None,
         "forward_policy": policy[1].upper() if policy else native_policy[1].upper() if native_policy else None,
         "docker_chains": chains,
-        "ufw_active": ("status: active" in rules["ufw"].lower()) if "ufw" in rules else None,
+        "ufw_active": len(ufw_chains) == 3 if rules_read else None,
         "firewalld_active": next((re.search(r"(?m)^ActiveState=(\w+)", row.get("output", ""))[1] == "active"
                                   for row in observations if row["tool"] == "systemctl"
                                   and re.search(r"(?m)^ActiveState=(\w+)", row.get("output", ""))),
@@ -70,10 +76,14 @@ async def prereq(ctx):
         row = await inspect_command("iptables", "--version")
         return {**row, "probe": "version"}
 
+    lock_path = ctx.tmpdir / "xtables.lock"
+    ctx.log("DEBUG", f"iptables lock path: {lock_path}")
     evidence = await asyncio.gather(
-        version(), inspect_command("iptables", "-S"), inspect_command("iptables-save"),
-        inspect_command("iptables-legacy-save"), inspect_command("iptables-nft-save"),
-        inspect_command("nft", "list", "ruleset"), inspect_command("ufw", "status"),
+        version(), inspect_command("iptables", "-S", lock_path=lock_path),
+        inspect_command("iptables-save", lock_path=lock_path),
+        inspect_command("iptables-legacy-save", lock_path=lock_path),
+        inspect_command("iptables-nft-save", lock_path=lock_path),
+        inspect_command("nft", "list", "ruleset"),
         inspect_command("firewall-cmd", "--state"),
         inspect_command("systemctl", "show", "-p", "ActiveState", "firewalld.service"),
     )

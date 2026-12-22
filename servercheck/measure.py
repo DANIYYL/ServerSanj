@@ -67,10 +67,11 @@ def skipped(ctx: Context, test_id: str, start: float, reason: str) -> list[Resul
                   status=Status.SKIPPED, skipped_reason=reason)
 
 
-async def command(*args: str, timeout: float, inherit_env: bool = False, on_line=None) -> tuple[int, str]:
+async def command(*args: str, timeout: float, inherit_env: bool = False,
+                  extra_env: dict[str, str] | None = None, on_line=None) -> tuple[int, str]:
     proc = await asyncio.create_subprocess_exec(
         *args, stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-        env={**(os.environ if inherit_env else {}), "LC_ALL": "C"},
+        env={**(os.environ if inherit_env else {}), **(extra_env or {}), "LC_ALL": "C"},
     )
     async def collect():
         if on_line is None:
