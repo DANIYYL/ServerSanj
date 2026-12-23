@@ -41,6 +41,7 @@ async def request(url: str, evidence: dict, options: dict, limit: int,
             record_error(evidence, system)
         no_answer = not system or isinstance(system, asyncio.TimeoutError) or (
             isinstance(system, socket.gaierror) and system.errno in
+
             (socket.EAI_NONAME, getattr(socket, "EAI_NODATA", socket.EAI_NONAME))
         )
         if no_answer and any(not non_public(ip) for ip in reference):
@@ -49,8 +50,15 @@ async def request(url: str, evidence: dict, options: dict, limit: int,
     evidence["dns"] = system
     if reference:
         evidence["dns_overlap"] = bool(set(system) & set(reference))
-    if any(map(non_public, system)):
-        return Status.FILTERED, "System DNS returned a private or non-public address"
+    #
+    #
+    #
+    #
+    #
+    #
+    #
+    # if any(map(non_public, system)):
+    #     return Status.FILTERED, "System DNS returned a private or non-public address"
     evidence["stage"] = "TCP"
     start = monotonic()
     try:
